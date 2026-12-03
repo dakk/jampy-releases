@@ -17,9 +17,13 @@ jobs:
           #   flags: ''
           # - jam_version: '0.7.2'
           #   flags: '--use-recompiler'
-          - jam_version: '0.8.0'
+          # - jam_version: '0.8.0'
+          #   flags: ''
+          # - jam_version: '0.8.0'
+          #   flags: '--use-recompiler'
+          - jam_version: '0.8.1'
             flags: ''
-          - jam_version: '0.8.0'
+          - jam_version: '0.8.1'
             flags: '--use-recompiler'
 
     env:
@@ -41,7 +45,7 @@ jobs:
         run: |
           export GITHUB_REF=refs/tags/v${{ env.JAM_VERSION }}
           pip install https://github.com/davxy/jam-types-py/archive/refs/heads/main.zip --break-system-packages
-          # NO 0.8.0 RELESAE YET
+          # NO 0.8.1 RELESAE YET
           # pip install https://github.com/davxy/jam-types-py/archive/refs/tags/v${{ env.JAM_VERSION }}.tar.gz --break-system-packages
 
       - name: Clone jam-conformance

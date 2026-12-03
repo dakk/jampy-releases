@@ -17,8 +17,8 @@ This repository will be integrated in jampy source repository once the project w
 ## Node
 
 ```bash
-docker pull ghcr.io/dakk/jampy-node:0.8.0
-docker run ghcr.io/dakk/jampy-node:0.8.0
+docker pull ghcr.io/dakk/jampy-node:0.8.1
+docker run ghcr.io/dakk/jampy-node:0.8.1
 ```
 
 ```
@@ -53,12 +53,12 @@ rpc:
 ## Target
 
 ```bash
-docker pull ghcr.io/dakk/jampy-target:0.8.0
-docker run ghcr.io/dakk/jampy-target:0.8.0
+docker pull ghcr.io/dakk/jampy-target:0.8.1
+docker run ghcr.io/dakk/jampy-target:0.8.1
 ```
 
 ```
-usage: jampy-target-0.8.0_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
+usage: jampy-target-0.8.1_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
                                  [--data-dir DATA_DIR]
                                  [--log-level {error,warn,info,debug,trace}]
                                  [--version] [--trace] [--trace-pvm]
@@ -86,12 +86,12 @@ options:
 ## Fuzzer
 
 ```bash
-docker pull ghcr.io/dakk/jampy-fuzzer:0.8.0
-docker run ghcr.io/dakk/jampy-fuzzer:0.8.0
+docker pull ghcr.io/dakk/jampy-fuzzer:0.8.1
+docker run ghcr.io/dakk/jampy-fuzzer:0.8.1
 ```
 
 ```
-usage: jampy-fuzzer-0.8.0_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
+usage: jampy-fuzzer-0.8.1_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
                                  [--version] [--seed SEED] [--blocks BLOCKS]
                                  [--mod {fallback,safrole}]
                                  [--single-trace SINGLE_TRACE]
