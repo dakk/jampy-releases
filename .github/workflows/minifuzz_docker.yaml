@@ -49,7 +49,7 @@ jobs:
           # pip install https://github.com/davxy/jam-types-py/archive/refs/tags/v${{ env.JAM_VERSION }}.tar.gz --break-system-packages
 
       - name: Clone jam-conformance
-        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
+        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing 
 
       - name: Pull Docker image
         run: docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
