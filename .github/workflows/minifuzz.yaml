@@ -50,12 +50,12 @@ jobs:
           # pip install https://github.com/davxy/jam-types-py/archive/refs/tags/v${{ env.JAM_VERSION }}.tar.gz --break-system-packages
 
       - name: Clone jam-fuzzing
-        run: git clone https://github.com/jam-conformance/jam-fuzzing
+        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
 
       - name: Start jampy-target
         run: |
           cd ./jampy-target/jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          nohup ./jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} ${{ matrix.flags }} --sock ${{ github.workspace }}/jam_target.sock > ${{ github.workspace }}/target.log 2>&1 &
+          nohup ./jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} ${{ matrix.flags }} --spec fuzz --sock ${{ github.workspace }}/jam_target.sock > ${{ github.workspace }}/target.log 2>&1 &
           echo $! > ${{ github.workspace }}/target.pid
           sleep 3
           for i in 1 2 3 4 5; do

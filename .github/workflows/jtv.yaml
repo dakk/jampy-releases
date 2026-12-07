@@ -40,7 +40,7 @@ jobs:
         run: sudo apt-get install -y git
 
       - name: Clone jam-test-vectors
-        run: git clone https://github.com/davxy/jam-test-vectors
+        run: git clone --filter=blob:none https://github.com/davxy/jam-test-vectors
 
       - name: Start jampy-target
         run: |
