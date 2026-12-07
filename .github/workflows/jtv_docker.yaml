@@ -26,7 +26,7 @@ jobs:
     env:
       JAM_VERSION: ${{ matrix.jam_version }}
       JAM_FUZZ: 1
-      JAM_FUZZ_SPEC: tiny
+      JAM_FUZZ_SPEC: fuzz
       JAM_FUZZ_SOCK_PATH: /workspace/jam_target.sock
       JAM_FUZZ_DATA_PATH: ''
       JAM_FUZZ_LOG_LEVEL: info
@@ -38,13 +38,15 @@ jobs:
       - name: Install git
         run: sudo apt-get install -y git
 
-      - name: Clone jam-test-vectors
-        run: git clone --filter=blob:none https://github.com/davxy/jam-test-vectors
-
-      - name: Pull Docker images
+      - name: Install jam-types-py
         run: |
-          docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
-          docker pull ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }}
+          pip install https://github.com/davxy/jam-types-py/archive/refs/heads/main.zip --break-system-packages
+
+      - name: Clone jam-fuzzing
+        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
+
+      - name: Pull Docker image
+        run: docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
 
       - name: Start jampy-target
         run: |
@@ -67,117 +69,21 @@ jobs:
           docker logs jampy-target
           exit 1
 
-      - name: Run fuzzer on traces - fallback
+      - name: Run minifuzz on examples - no_forks
         run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fallback/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks \
+            --target-sock ${{ github.workspace }}/jam_target.sock
 
-      - name: Run fuzzer on traces - safrole
+      - name: Run minifuzz on examples - forks
         run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/safrole/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks \
+            --target-sock ${{ github.workspace }}/jam_target.sock
 
-      - name: Run fuzzer on traces - preimages_light
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/preimages_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
-
-      - name: Run fuzzer on traces - storage_light
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/storage_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
-
-      - name: Run fuzzer on traces - fuzzy_light
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fuzzy_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
-
-      - name: Run fuzzer on traces - preimages
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/preimages/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
-
-      - name: Run fuzzer on traces - storage
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/storage/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
-
-      - name: Run fuzzer on traces - fuzzy
-        run: |
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fuzzy/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath"
-            fi
-          done
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs jampy-target
 
       - name: Stop jampy-target
         if: always()

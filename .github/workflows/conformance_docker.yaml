@@ -30,7 +30,7 @@ jobs:
     env:
       JAM_VERSION: ${{ matrix.jam_version }}
       JAM_FUZZ: 1
-      JAM_FUZZ_SPEC: tiny
+      JAM_FUZZ_SPEC: fuzz
       JAM_FUZZ_SOCK_PATH: /workspace/jam_target.sock
       JAM_FUZZ_DATA_PATH: ''
       JAM_FUZZ_LOG_LEVEL: info
@@ -42,13 +42,15 @@ jobs:
       - name: Install git
         run: sudo apt-get install -y git
 
-      - name: Clone jam-conformance
-        run: git clone --filter=blob:none https://github.com/davxy/jam-conformance
-
-      - name: Pull Docker images
+      - name: Install jam-types-py
         run: |
-          docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
-          docker pull ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }}
+          pip install https://github.com/davxy/jam-types-py/archive/refs/heads/main.zip --break-system-packages
+
+      - name: Clone jam-fuzzing
+        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
+
+      - name: Pull Docker image
+        run: docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
 
       - name: Start jampy-target
         run: |
@@ -71,23 +73,21 @@ jobs:
           docker logs jampy-target
           exit 1
 
-      - name: Run fuzzer on conformance traces
+      - name: Run minifuzz on examples - no_forks
         run: |
-          set -euo pipefail
-          while IFS= read -r -d '' f; do
-            filename=$(basename "$f")
-            if [[ "$filename" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              relpath="${f#${{ github.workspace }}/}"
-              docker run --rm \
-                -v ${{ github.workspace }}:/workspace \
-                ghcr.io/dakk/jampy-fuzzer:${{ env.JAM_VERSION }} \
-                --sock ${{ env.JAM_FUZZ_SOCK_PATH }} \
-                --single-trace /workspace/"$relpath" || {
-                  echo "Fuzzer returned non-zero on $f"
-                }
-            fi
-          done < <(find ${{ github.workspace }}/jam-conformance/fuzz-reports/${{ env.JAM_VERSION }}/traces/ -type f -name '*.bin' -print0)
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks \
+            --target-sock ${{ github.workspace }}/jam_target.sock
+
+      - name: Run minifuzz on examples - forks
+        run: |
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks \
+            --target-sock ${{ github.workspace }}/jam_target.sock
+
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs jampy-target
 
       - name: Stop jampy-target
         if: always()

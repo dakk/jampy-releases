@@ -39,13 +39,17 @@ jobs:
       - name: Install git
         run: sudo apt-get install -y git
 
-      - name: Clone jam-test-vectors
-        run: git clone --filter=blob:none https://github.com/davxy/jam-test-vectors
+      - name: Install jam-types-py
+        run: |
+          pip install https://github.com/davxy/jam-types-py/archive/refs/heads/main.zip --break-system-packages
+
+      - name: Clone jam-fuzzing
+        run: git clone --filter=blob:none https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
 
       - name: Start jampy-target
         run: |
           cd ./jampy-target/jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          nohup ./jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} ${{ matrix.flags }} --sock ${{ github.workspace }}/jam_target.sock > ${{ github.workspace }}/target.log 2>&1 &
+          nohup ./jampy-target-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} ${{ matrix.flags }} --spec fuzz --sock ${{ github.workspace }}/jam_target.sock > ${{ github.workspace }}/target.log 2>&1 &
           echo $! > ${{ github.workspace }}/target.pid
           sleep 3
           for i in 1 2 3 4 5; do
@@ -56,85 +60,17 @@ jobs:
           cat ${{ github.workspace }}/target.log
           exit 1
 
-      - name: Run fuzzer on traces - fallback
+      - name: Run minifuzz on examples - no_forks
         run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fallback/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks --target-sock ${{ github.workspace }}/jam_target.sock
 
-      - name: Run fuzzer on traces - safrole
+      - name: Run minifuzz on examples - forks
         run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/safrole/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks --target-sock ${{ github.workspace }}/jam_target.sock
 
-      - name: Run fuzzer on traces - preimages_light
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/preimages_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
-
-      - name: Run fuzzer on traces - storage_light
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/storage_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
-
-      - name: Run fuzzer on traces - fuzzy_light
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fuzzy_light/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
-
-      - name: Run fuzzer on traces - preimages
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/preimages/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
-
-      - name: Run fuzzer on traces - storage
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/storage/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
-
-      - name: Run fuzzer on traces - fuzzy
-        run: |
-          cd ./jampy-fuzzer/jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }}/
-          for f in ${{ github.workspace }}/jam-test-vectors/traces/fuzzy/*.bin; do
-            if [[ "$f" != *genesis* ]]; then
-              echo "Running fuzzer on $f"
-              ./jampy-fuzzer-${{ env.JAM_VERSION }}_${{ env.BIN_ARCH }} --sock ${{ github.workspace }}/jam_target.sock --single-trace "$f"
-            fi
-          done
+      - name: Dump target logs on failure
+        if: failure()
+        run: cat ${{ github.workspace }}/target.log
 
       - name: Stop jampy-target
         if: always()
