@@ -74,6 +74,10 @@ jobs:
         run: |
           python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks --target-sock  ${{ github.workspace }}/jam_target.sock
 
+      - name: Dump target logs on failure
+        if: failure()
+        run: cat ${{ github.workspace }}/target.log
+
       - name: Stop jampy-target
         if: always()
         run: |

@@ -87,6 +87,10 @@ jobs:
             -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks \
             --target-sock ${{ github.workspace }}/jam_target.sock
 
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs jampy-target
+
       - name: Stop jampy-target
         if: always()
         run: |
