@@ -1,6 +1,6 @@
 # jampy-releases
 
-![MiniFuzz Status](https://github.com/dakk/jampy-releases/actions/workflows/minifuzz.yaml/badge.svg)
+<!-- ![MiniFuzz Status](https://github.com/dakk/jampy-releases/actions/workflows/minifuzz.yaml/badge.svg) -->
 ![MiniFuzz Status (Docker)](https://github.com/dakk/jampy-releases/actions/workflows/minifuzz_docker.yaml/badge.svg)
 
 <!-- ![Conformance Status](https://github.com/dakk/jampy-releases/actions/workflows/conformance.yaml/badge.svg) -->
