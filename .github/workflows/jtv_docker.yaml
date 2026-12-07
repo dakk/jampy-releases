@@ -13,15 +13,15 @@ jobs:
           # - jam_version: '0.7.2'
           #   flags: ''
           # - jam_version: '0.7.2'
-          #   flags: '--use-recompiler'
+          #   flags: '--use-llvm-recompiler'
           # - jam_version: '0.8.0'
           #   flags: ''
           # - jam_version: '0.8.0'
-          #   flags: '--use-recompiler'
+          #   flags: '--use-llvm-recompiler'
           - jam_version: '0.8.1'
             flags: ''
           - jam_version: '0.8.1'
-            flags: '--use-recompiler'
+            flags: '--use-llvm-recompiler'
 
     env:
       JAM_VERSION: ${{ matrix.jam_version }}

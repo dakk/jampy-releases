@@ -62,7 +62,7 @@ usage: jampy-target-0.8.1_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
                                  [--data-dir DATA_DIR]
                                  [--log-level {error,warn,info,debug,trace}]
                                  [--version] [--trace] [--trace-pvm]
-                                 [--use-recompiler]
+                                 [--use-llvm-recompiler]
 
 Jampy target
 
@@ -80,7 +80,7 @@ options:
   --version             Print the jampy and jam version and exit
   --trace               Save a log trace on trace.txt
   --trace-pvm           Save a full pvm log trace on trace.txt
-  --use-recompiler      Enable the PVM recompiler (experimental)
+  --use-llvm-recompiler Enable the LLVM recompiler (experimental)
 ```
 
 ## Fuzzer
