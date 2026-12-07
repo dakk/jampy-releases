@@ -29,7 +29,7 @@ jobs:
     env:
       JAM_VERSION: ${{ matrix.jam_version }}
       JAM_FUZZ: 1
-      JAM_FUZZ_SPEC: tiny
+      JAM_FUZZ_SPEC: fuzz
       JAM_FUZZ_SOCK_PATH: /workspace/jam_target.sock
       JAM_FUZZ_DATA_PATH: ''
       JAM_FUZZ_LOG_LEVEL: info
