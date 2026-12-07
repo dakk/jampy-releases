@@ -1,5 +1,5 @@
 name: 'Setup Jampy'
-description: 'Extract and prepare jampy-target and jampy-fuzzer binaries'
+description: 'Extract and prepare jampy-target binary'
 
 inputs:
   jam_version:
@@ -21,12 +21,7 @@ runs:
       shell: bash
       run: unzip -q dist/jampy-target-${{ inputs.jam_version }}_${{ inputs.bin_arch }}.zip -d jampy-target
 
-    - name: Extract jampy-fuzzer
-      shell: bash
-      run: unzip -q dist/jampy-fuzzer-${{ inputs.jam_version }}_${{ inputs.bin_arch }}.zip -d jampy-fuzzer
-
-    - name: Make binaries executable
+    - name: Make binary executable
       shell: bash
       run: |
         chmod +x jampy-target/jampy-target-${{ inputs.jam_version }}_${{ inputs.bin_arch }}/jampy-target-${{ inputs.jam_version }}_${{ inputs.bin_arch }}
-        chmod +x jampy-fuzzer/jampy-fuzzer-${{ inputs.jam_version }}_${{ inputs.bin_arch }}/jampy-fuzzer-${{ inputs.jam_version }}_${{ inputs.bin_arch }}
