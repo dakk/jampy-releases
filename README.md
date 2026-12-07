@@ -83,38 +83,6 @@ options:
   --use-llvm-recompiler Enable the LLVM recompiler (experimental)
 ```
 
-## Fuzzer
-
-```bash
-docker pull ghcr.io/dakk/jampy-fuzzer:0.8.1
-docker run ghcr.io/dakk/jampy-fuzzer:0.8.1
-```
-
-```
-usage: jampy-fuzzer-0.8.1_x86-64 [-h] [--spec {tiny,full}] [--sock SOCK]
-                                 [--version] [--seed SEED] [--blocks BLOCKS]
-                                 [--mod {fallback,safrole}]
-                                 [--single-trace SINGLE_TRACE]
-
-Jampy fuzzer
-
-options:
-  -h, --help            show this help message and exit
-  --spec {tiny,full}    Set chain specs: 'tiny' or 'full' (default: 'tiny')
-  --sock SOCK           Specify the socket file (default:
-                        '/tmp/jam_target.sock')
-  --version             Print the jampy and jam version and exit
-  --seed SEED           Random seed (default: current timestamp)
-  --blocks BLOCKS       Number of blocks (default: 10)
-  --mod {fallback,safrole}
-                        Fuzzer modality between 'fallback' and 'safrole'
-                        (default: fallback)
-  --single-trace SINGLE_TRACE
-                        Send a single trace file to the target in json or
-                        binary format (default: none)
-```
-
-
 
 ## About the author
 
