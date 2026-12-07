@@ -49,7 +49,7 @@ jobs:
           # pip install https://github.com/davxy/jam-types-py/archive/refs/tags/v${{ env.JAM_VERSION }}.tar.gz --break-system-packages
 
       - name: Clone jam-conformance
-        run: git clone https://github.com/davxy/jam-conformance
+        run: git clone https://github.com/jam-conformance/jam-fuzzing -b new-fuzz-spec
 
       - name: Pull Docker image
         run: docker pull ghcr.io/dakk/jampy-target:${{ env.JAM_VERSION }}
@@ -77,14 +77,14 @@ jobs:
 
       - name: Run fuzzer on minifuzz examples - no_forks
         run: |
-          python jam-conformance/fuzz-proto/minifuzz/minifuzz.py \
-            -d jam-conformance/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks \
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks \
             --target-sock ${{ github.workspace }}/jam_target.sock
 
       - name: Run fuzzer on minifuzz examples - forks
         run: |
-          python jam-conformance/fuzz-proto/minifuzz/minifuzz.py \
-            -d jam-conformance/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks \
+          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py \
+            -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks \
             --target-sock ${{ github.workspace }}/jam_target.sock
 
       - name: Stop jampy-target
