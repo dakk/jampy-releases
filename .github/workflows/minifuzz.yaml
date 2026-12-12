@@ -65,11 +65,11 @@ jobs:
 
       - name: Run fuzzer on minifuzz examples - no_forks
         run: |
-          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks --target-sock  ${{ github.workspace }}/jam_target.sock
+          python jam-fuzzing/protocol/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/no_forks --target-sock  ${{ github.workspace }}/jam_target.sock
 
       - name: Run fuzzer on minifuzz examples - forks
         run: |
-          python jam-fuzzing/fuzz-proto/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks --target-sock  ${{ github.workspace }}/jam_target.sock
+          python jam-fuzzing/protocol/minifuzz/minifuzz.py -d jam-fuzzing/fuzz-proto/examples/${{ env.JAM_VERSION }}/forks --target-sock  ${{ github.workspace }}/jam_target.sock
 
       - name: Dump target logs on failure
         if: failure()
